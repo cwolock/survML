@@ -20,6 +20,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Charles Wolock \email{cwolock@gmail.com} (\href{https://orcid.org/0000-0003-3527-1102}{ORCID}) [copyright holder]
 
+Authors:
+\itemize{
+  \item Charles Wolock \email{cwolock@gmail.com} (\href{https://orcid.org/0000-0003-3527-1102}{ORCID}) [copyright holder]
+}
+
 Other contributors:
 \itemize{
   \item Avi Kenny \email{avi.kenny@gmail.com} (\href{https://orcid.org/0000-0002-9465-7307}{ORCID}) [contributor]

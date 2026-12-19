@@ -24,11 +24,11 @@ f_y_stack_SuperLearner <- function(time,
   if (!is.null(censored)){
     if (censored == TRUE){
       time <- time[!as.logical(event)]
-      X <- X[!as.logical(event),]
+      X <- X[!as.logical(event),,drop=FALSE]
       obsWeights <- SL_control$obsWeights[!as.logical(event)]
     } else if (censored == FALSE){
       time <- time[as.logical(event)]
-      X <- X[as.logical(event),]
+      X <- X[as.logical(event),,drop=FALSE]
       obsWeights <- SL_control$obsWeights[as.logical(event)]
     }
   } else{
@@ -133,7 +133,7 @@ f_y_stack_SuperLearner <- function(time,
 #'
 #' @param fit Fitted regression object
 #' @param newX Values of covariates at which to make a prediction
-#' @param newtimes
+#' @param newtimes Time values at which to make a prediction
 #'
 #' @return Matrix of predictions
 #' @noRd
