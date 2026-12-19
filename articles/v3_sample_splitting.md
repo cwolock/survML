@@ -1,16 +1,17 @@
 # Variable importance in survival analysis: multi-seed estimation
 
 ``` r
+
 library(survML)
 #> Loading required package: SuperLearner
-#> Loading required package: nnls
 #> Loading required package: gam
 #> Loading required package: splines
 #> Loading required package: foreach
-#> Loaded gam 1.22-6
+#> Loaded gam 1.22-8
+#> Loading required package: nnls
 #> Super Learner
-#> Version: 2.0-29
-#> Package created on 2024-02-06
+#> Version: 2.0-43
+#> Package created on 2026-11-30
 library(survival)
 library(dplyr)
 #> 
@@ -36,19 +37,19 @@ variable importance, read the [overview
 vignette](https://cwolock.github.io/survML/articles/v2_variable_importance.html)
 first. We use the same notation here.)
 
-We recall that the importance of a covariate set $X_{s\backslash r}$
-relative to a larger covariate set $X_{s}$ is
-$V\left( f_{0,r},P_{0} \right) - V\left( f_{0,s},P_{0} \right)$; the
-difference in maximum achievable predictiveness when only $r$ is
-excluded compared to when $s$ is excluded from the full covariate set
-$X$. Sample-splitting entails estimating $V\left( f_{0,r},P_{0} \right)$
-and $V\left( f_{0,s},P_{0} \right)$ using separate portions of the data.
-This serves a distinct purpose from cross-fitting, which involves
-dividing the data into $K$ folds, estimating the nuisance parameters
-using $K - 1$ folds, estimating predictiveness using the remaining
-holdout fold, repeating this process for all $K$ folds, and averaging
-the results. We recommend using cross-fitting in conjunction with
-sample-splitting, as illustrated in the figure below.
+We recall that the importance of a covariate set $`X_{s \setminus r}`$
+relative to a larger covariate set $`X_s`$ is
+$`V(f_{0,r}, P_0) - V(f_{0,s}, P_0)`$; the difference in maximum
+achievable predictiveness when only $`r`$ is excluded compared to when
+$`s`$ is excluded from the full covariate set $`X`$. Sample-splitting
+entails estimating $`V(f_{0,r}, P_0)`$ and $`V(f_{0,s}, P_0)`$ using
+separate portions of the data. This serves a distinct purpose from
+cross-fitting, which involves dividing the data into $`K`$ folds,
+estimating the nuisance parameters using $`K-1`$ folds, estimating
+predictiveness using the remaining holdout fold, repeating this process
+for all $`K`$ folds, and averaging the results. We recommend using
+cross-fitting in conjunction with sample-splitting, as illustrated in
+the figure below.
 
 ![](cross_fitting_picture.png)
 
@@ -70,54 +71,54 @@ In order to mitigate this randomness, we generally recommend performing
 the VIM procedure multiple times using different seeds, and then
 aggregating the results. This functionality is carried out by the
 [`multiseed_vim()`](https://cwolock.github.io/survML/reference/multiseed_vim.md)
-function. Suppose we use $J$ different seeds to perform the VIM
-analyses. We denote the VIM point estimate produced by the $j$th seed as
-$\psi_{n,j}$, and the corresponding estimated (scaled) variance as
-$\sigma_{n,j}^{2}$. Aggregating the point estimates and inferential
-results across the $J$ iterations require different approaches.
+function. Suppose we use $`J`$ different seeds to perform the VIM
+analyses. We denote the VIM point estimate produced by the $`j`$th seed
+as $`\psi_{n,j}`$, and the corresponding estimated (scaled) variance as
+$`\sigma^2_{n,j}`$. Aggregating the point estimates and inferential
+results across the $`J`$ iterations require different approaches.
 
 ### Point estimates
 
-We have point estimates $\{\psi_{n,1},\psi_{n,2},\ldots,\psi_{n,J}\}$.
-Because all of these point estimates are consistent for the true VIM
-$\psi_{0}$, many aggregation strategies will produce valid results. We
-recommend simple averaging, constructing an overall VIM estimate
-${\bar{\psi}}_{n}:=\frac{1}{J}\sum_{j = 1}^{J}\psi_{n,j}$.
+We have point estimates
+$`\{\psi_{n,1}, \psi_{n,2}, \ldots, \psi_{n,J}\}`$. Because all of these
+point estimates are consistent for the true VIM $`\psi_{0}`$, many
+aggregation strategies will produce valid results. We recommend simple
+averaging, constructing an overall VIM estimate
+$`\bar{\psi}_{n} := \frac{1}{J}\sum_{j = 1}^{J}\psi_{n,j}`$.
 
 ### Inference
 
-Combining the inferential results — confidence intervals and $p$-values
-— across multiple seeds is more complicated. Each of the $J$ iterations
-of the procedure produces a valid hypothesis test of the null hypothesis
-$H_{c}:\psi_{0} = c$ for any value $c$ (most often, we are interested in
-testing $H_{0}$ — that is, zero importance — but we can test any point
-null). Thus, aggregating the $p$-values from the various seeds in a
-manner that controls the Type I error of the aggregated hypothesis test
-allows us to obtain a single $p$-value corresponding to a hypothesis
-test of $H_{c}$.
+Combining the inferential results — confidence intervals and
+$`p`$-values — across multiple seeds is more complicated. Each of the
+$`J`$ iterations of the procedure produces a valid hypothesis test of
+the null hypothesis $`H_{c}: \psi_0 = c`$ for any value $`c`$ (most
+often, we are interested in testing $`H_0`$ — that is, zero importance —
+but we can test any point null). Thus, aggregating the $`p`$-values from
+the various seeds in a manner that controls the Type I error of the
+aggregated hypothesis test allows us to obtain a single $`p`$-value
+corresponding to a hypothesis test of $`H_c`$.
 
-There is a large literature on combining multiple $p$-values for testing
-the same hypothesis; see Vovk and Wang (2020) for an in-depth analysis
-of potential aggregation methods. Example aggregation methods include
-Bonferroni (multiply the smallest $p$-value by the number of seeds) and
-the arithmetic mean (take the arithmetic mean of the $p$-values and
-multiply by two).
+There is a large literature on combining multiple $`p`$-values for
+testing the same hypothesis; see Vovk and Wang (2020) for an in-depth
+analysis of potential aggregation methods. Example aggregation methods
+include Bonferroni (multiply the smallest $`p`$-value by the number of
+seeds) and the arithmetic mean (take the arithmetic mean of the
+$`p`$-values and multiply by two).
 
 In `survML`, we use the Wald test statistic
-$\left( \sigma_{n,j}^{2} \right)^{- 1/2}\left( \psi_{n,j} - c \right)$
-to test $H_{c}$. We denote the resulting $p$-value as $p_{n,j,c}$. We
-apply some aggregation function $g{()}$ to produce a combined $p$-value
-$p_{n,c}^{*} = g\left( p_{n,c,1},p_{n,c,2},\ldots,p_{n,c,J} \right)$. A
-$1 - \alpha$ confidence interval for $\psi_{0}$ consists of all values
-$c$ for which $p_{n,c}^{*} > \alpha$, i.e., for which we do not reject
-the null $H_{c}$. If the $p$-values correspond to a one-sided test, the
-resulting interval is one-sided (i.e., it is of the form
-$\left( L_{n},\infty \right)$ for a lower bound $L_{n}$); if the
-$p$-values correspond to a two-sided test, the resulting interval is
-two-sided. The
+$`(\sigma^2_{n,j})^{-1/2}(\psi_{n,j} - c)`$ to test $`H_c`$. We denote
+the resulting $`p`$-value as $`p_{n,j,c}`$. We apply some aggregation
+function $`g()`$ to produce a combined $`p`$-value
+$`p^*_{n,c} = g(p_{n,c,1}, p_{n,c,2}, \ldots, p_{n,c,J})`$. A
+$`1-\alpha`$ confidence interval for $`\psi_0`$ consists of all values
+$`c`$ for which $`p^*_{n,c} > \alpha`$, i.e., for which we do not reject
+the null $`H_c`$. If the $`p`$-values correspond to a one-sided test,
+the resulting interval is one-sided (i.e., it is of the form
+$`(L_n, \infty)`$ for a lower bound $`L_n`$); if the $`p`$-values
+correspond to a two-sided test, the resulting interval is two-sided. The
 [`multiseed_vim()`](https://cwolock.github.io/survML/reference/multiseed_vim.md)
 function produces both types of intervals, along with the aggregated
-$p$-value corresponding to a one-sided test of $H_{0}$ (zero
+$`p`$-value corresponding to a one-sided test of $`H_0`$ (zero
 importance).
 
 ## Example: Predicting recurrence-free survival time in cancer patients
@@ -135,21 +136,22 @@ There are three arguments unique to
 compared to the standard
 [`vim()`](https://cwolock.github.io/survML/reference/vim.md) function.
 The first is `n_seed`, which determines the number of iterations to
-perform. The second is `ci_grid`, which determines the values of $c$ for
-which hypothesis tests are performed. This argument should correspond to
-a range of values over which a feasible confidence interval could span.
-For example, for AUC predictiveness, the importance of a feature cannot
-be outside of $(0,1)$, so these are reasonable bounds for `ci_grid`. The
-third argument is `agg_method`, which determines the $p$-value
-aggregation method. Vovk and Wang (2020) found the compound
-Bonferroni-geometric mean method `"compound_bg"` to work well in
-simulations; this is the default for
+perform. The second is `ci_grid`, which determines the values of $`c`$
+for which hypothesis tests are performed. This argument should
+correspond to a range of values over which a feasible confidence
+interval could span. For example, for AUC predictiveness, the importance
+of a feature cannot be outside of $`(0,1)`$, so these are reasonable
+bounds for `ci_grid`. The third argument is `agg_method`, which
+determines the $`p`$-value aggregation method. Vovk and Wang (2020)
+found the compound Bonferroni-geometric mean method `"compound_bg"` to
+work well in simulations; this is the default for
 [`multiseed_vim()`](https://cwolock.github.io/survML/reference/multiseed_vim.md).
 Below, we compare the results of a single call to
 [`vim()`](https://cwolock.github.io/survML/reference/vim.md) versus the
 multiseed approach with 3 seeds.
 
 ``` r
+
 data(cancer)
 
 ### variables of interest
@@ -206,11 +208,11 @@ output_single <- vim(type = "AUC",
 
 output_single$result
 #>   landmark_time        est   var_est       cil       ciu cil_1sided
-#> 1          1000 0.18408503 0.5787338 0.1035768 0.2645933  0.1165204
-#> 2          2000 0.05050178 2.6346037 0.0000000 0.2222763  0.0000000
+#> 1          1000 0.18397607 0.5790066 0.1034488 0.2645033  0.1163955
+#> 2          2000 0.05083275 2.6347394 0.0000000 0.2226117  0.0000000
 #>              p large_predictiveness small_predictiveness vim
-#> 1 3.705528e-06            0.7049526            0.5208675 AUC
-#> 2 2.822298e-01            0.6523270            0.6018252 AUC
+#> 1 3.770452e-06            0.7049526            0.5209765 AUC
+#> 2 2.809601e-01            0.6523270            0.6014942 AUC
 #>   large_feature_vector small_feature_vector
 #> 1    1,2,3,4,5,6,7,8,9                1,2,7
 #> 2    1,2,3,4,5,6,7,8,9                1,2,7
@@ -252,11 +254,11 @@ output_multiseed <- multiseed_vim(n_seed = 3,
 #> Warning: glm.fit: fitted probabilities numerically 0 or 1 occurred
 output_multiseed$agg_result
 #>   landmark_time       est   var_est  cil  ciu cil_1sided            p
-#> 1          1000 0.1718534 0.5610887 0.09 0.27       0.10 7.046226e-06
-#> 2          2000 0.1746481 2.9069883 0.00 0.32       0.02 2.665718e-02
+#> 1          1000 0.1718384 0.5610211 0.09 0.27       0.10 7.035192e-06
+#> 2          2000 0.1746476 2.9071858 0.00 0.32       0.02 2.663931e-02
 #>   large_predictiveness small_predictiveness vim large_feature_vector
-#> 1            0.7079477            0.5360943 AUC    1,2,3,4,5,6,7,8,9
-#> 2            0.7174815            0.5428334 AUC    1,2,3,4,5,6,7,8,9
+#> 1            0.7079477            0.5361094 AUC    1,2,3,4,5,6,7,8,9
+#> 2            0.7174815            0.5428339 AUC    1,2,3,4,5,6,7,8,9
 #>   small_feature_vector
 #> 1                1,2,7
 #> 2                1,2,7
@@ -270,7 +272,7 @@ Charles J. Wolock, Peter B. Gilbert, Noah Simon and Marco Carone.
 [“Assessing variable importance in survival analysis using machine
 learning.”](https://doi.org/10.1093/biomet/asae061) *Biometrika* (2025).
 
-Methods for aggregating $p$-values are discussed in
+Methods for aggregating $`p`$-values are discussed in
 
 Vladimir Vovk and Ruodu Wang. [“Combining p-values via
 averaging.”](https://doi.org/10.1093/biomet/asaa027) *Biometrika*

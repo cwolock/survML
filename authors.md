@@ -12,14 +12,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/cwolock/survML/blob/main/DESCRIPTION)
 
-Wolock C (2025). *survML: Tools for Flexible Survival Analysis Using
+Wolock C (2026). *survML: Tools for Flexible Survival Analysis Using
 Machine Learning*. R package version 1.2.0.9000,
 <https://github.com/cwolock/survML>.
 
     @Manual{,
       title = {survML: Tools for Flexible Survival Analysis Using Machine Learning},
       author = {Charles Wolock},
-      year = {2025},
+      year = {2026},
       note = {R package version 1.2.0.9000},
       url = {https://github.com/cwolock/survML},
     }

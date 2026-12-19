@@ -48,6 +48,7 @@ A named list with the following components:
 ## Examples
 
 ``` r
+
 # This is a small simulation example
 set.seed(123)
 n <- 500

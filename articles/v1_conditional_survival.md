@@ -1,16 +1,17 @@
 # Conditional survival function estimation
 
 ``` r
+
 library(survML)
 #> Loading required package: SuperLearner
-#> Loading required package: nnls
 #> Loading required package: gam
 #> Loading required package: splines
 #> Loading required package: foreach
-#> Loaded gam 1.22-6
+#> Loaded gam 1.22-8
+#> Loading required package: nnls
 #> Super Learner
-#> Version: 2.0-29
-#> Package created on 2024-02-06
+#> Version: 2.0-43
+#> Package created on 2026-11-30
 library(ggplot2)
 library(gam)
 ```
@@ -40,20 +41,21 @@ More details on each method, as well as examples, follow.
 
 In a basic survival analysis setting with right-censored data (for
 simplicity, we don’t discuss truncation here), the ideal data for each
-individual consist of a covariate vector $X$, an event time $T$, and a
-censoring time $C$. The observed data consist of $X$, the observed
-follow-up time $Y:=\text{min}(T,C)$, and the event indicator
-$\Delta:=I(T \leq C)$. Global survival stacking requires three
-components: (1) the conditional probability that $\Delta = 1$ given $X$,
-(2) the CDF of $Y$ given $X$ among among censored subjects, and (3) the
-CDF of $Y$ given $X$ among uncensored subjects. All three of these can
-be estimated using standard binary regression or classification methods.
+individual consist of a covariate vector $`X`$, an event time $`T`$, and
+a censoring time $`C`$. The observed data consist of $`X`$, the observed
+follow-up time $`Y:=\text{min}(T,C)`$, and the event indicator
+$`\Delta := I(T \leq C)`$. Global survival stacking requires three
+components: (1) the conditional probability that $`\Delta = 1`$ given
+$`X`$, (2) the CDF of $`Y`$ given $`X`$ among among censored subjects,
+and (3) the CDF of $`Y`$ given $`X`$ among uncensored subjects. All
+three of these can be estimated using standard binary regression or
+classification methods.
 
 Estimating (1) is a standard binary regression problem. We use pooled
-binary regression to estimate (2) and (3). In essence, at time $t$ each
-on a user-specified grid, the CDF is a binary regression using the
-outcome $I(Y \leq t)$. The data sets for each $t$ are combined into a
-single, pooled data set, including $t$ as a covariate. Currently,
+binary regression to estimate (2) and (3). In essence, at time $`t`$
+each on a user-specified grid, the CDF is a binary regression using the
+outcome $`I(Y \leq t)`$. The data sets for each $`t`$ are combined into
+a single, pooled data set, including $`t`$ as a covariate. Currently,
 `survML` allows Super Learner to be used for binary regression, but more
 learners will be added in future versions.
 
@@ -67,9 +69,10 @@ user-specified arguments are described here:
   computational resources and time allow. In simulations, a grid of 40
   time points performed similarly to a grid of every observed follow-up
   time. Bin size is given in quantile terms; `bin_size = 0.025` will use
-  times corresponding to quantiles $\{ 0,0.025,0.05,\ldots,0.975,1\}$.
-  If `NULL`, a grid of every observed time is used.
-- `time_basis`: This is how the time variable $t$ is included in the
+  times corresponding to quantiles
+  $`\{0, 0.025, 0.05, \dots, 0.975, 1\}`$. If `NULL`, a grid of every
+  observed time is used.
+- `time_basis`: This is how the time variable $`t`$ is included in the
   pooled data set. The default is `continuous` (i.e., include time
   as-is). It is also possible to include a dummy variable for each time
   in the grid (i.e., treat time as a `factor` variable) using option
@@ -97,6 +100,7 @@ Here’s a small example applying
 simulated data.
 
 ``` r
+
 # This is a small simulation example
 set.seed(123)
 n <- 500
@@ -139,6 +143,7 @@ We can plot the fitted versus true conditional survival at various times
 for one particular individual in our data set:
 
 ``` r
+
 plot_dat <- data.frame(fitted = fit$S_T_preds[1,], 
                        true = S0(t =  seq(0, 15, .1), X[1,]))
 
@@ -161,6 +166,7 @@ distribution. This may be useful, for example, for producing inverse
 probability of censoring (IPCW) weights.
 
 ``` r
+
 plot_dat <- data.frame(fitted = fit$S_C_preds[1,], 
                        true = G0(t =  seq(0, 15, .1), X[1,]))
 
@@ -182,9 +188,9 @@ p
 For discrete time-to-event variables, the hazard function at a single
 time is a conditional probability whose estimation can be framed as a
 binary regression problem: among those who have not experienced the
-event by time $t$, what proportion experience the outcome at that time?
-Local survival stacking assumes a discrete survival process and is based
-on estimating this conditional event probability at each time in a
+event by time $`t`$, what proportion experience the outcome at that
+time? Local survival stacking assumes a discrete survival process and is
+based on estimating this conditional event probability at each time in a
 user-specified grid. These binary regressions are estimated jointly by
 “stacking” the data sets corresponding to all times in the grid. This
 idea dates back at least to work by Polley and van der Laan (2011) and
@@ -193,6 +199,7 @@ was also recently described by Craig et al. (2021).
 ### Example
 
 ``` r
+
 fit <- stackL(time = time,
               event = event,
               X = X,
@@ -206,6 +213,7 @@ fit <- stackL(time = time,
 ```
 
 ``` r
+
 plot_dat <- data.frame(fitted = fit$S_T_preds[1,], 
                        true = S0(t =  seq(0, 15, .1), X[1,]))
 

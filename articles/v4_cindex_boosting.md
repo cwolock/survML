@@ -1,16 +1,17 @@
 # Variable importance in survival analysis: maximizing C-index
 
 ``` r
+
 library(survML)
 #> Loading required package: SuperLearner
-#> Loading required package: nnls
 #> Loading required package: gam
 #> Loading required package: splines
 #> Loading required package: foreach
-#> Loaded gam 1.22-6
+#> Loaded gam 1.22-8
+#> Loading required package: nnls
 #> Super Learner
-#> Version: 2.0-29
-#> Package created on 2024-02-06
+#> Version: 2.0-43
+#> Package created on 2026-11-30
 library(survival)
 library(dplyr)
 #> 
@@ -41,17 +42,20 @@ fairly straightforward to characterize the oracle prediction function
 vignette](https://cwolock.github.io/survML/articles/v2_variable_importance.html)
 for examples). A notable exception is the concordance index or C-index,
 a popular predictiveness measure in survival analysis. For a given
-prediction function $f$, the C-index measures the probability that, for
-a randomly selected pair of individuals, the individual who first
-experiences the event of interest has the higher value of $f$. Using $X$
-to denote the feature vector and $T$ the outcome, the C-index $V$ of a
-prediction function $f$ under distribution $P_{0}$ can be written as
+prediction function $`f`$, the C-index measures the probability that,
+for a randomly selected pair of individuals, the individual who first
+experiences the event of interest has the higher value of $`f`$. Using
+$`X`$ to denote the feature vector and $`T`$ the outcome, the C-index
+$`V`$ of a prediction function $`f`$ under distribution $`P_0`$ can be
+written as
 
-$$\begin{array}{r}
-{V\left( f,P_{0} \right) = P_{0}\left\{ f\left( X_{1} \right) > f\left( X_{2} \right) \mid T_{1} < T_{2} \right\}.}
-\end{array}$$
+``` math
+\begin{align*}
+V(f, P_0) = P_0\left\{f(X_1) > f(X_2) \mid T_1 < T_2 \right\}.
+\end{align*}
+```
 
-In general, it seems that the optimizer $f_{0}$ of the C-index is not
+In general, it seems that the optimizer $`f_0`$ of the C-index is not
 available in closed form. For this reason, we take a direct optimization
 approach.
 
@@ -59,39 +63,40 @@ approach.
 
 We first note that the C-index can be written as
 
-$$\begin{array}{r}
-{V\left( f,P_{0} \right) = P_{0}\left\{ f\left( X_{1} \right) > f\left( X_{2} \right) \mid T_{1} < T_{2} \right\} = \frac{P_{0}\left\{ f\left( X_{1} \right) > f\left( X_{2} \right),T_{1} < T_{2} \right\}}{P_{0}\left\{ T_{1} < T_{2} \right\}}.}
-\end{array}$$
+``` math
+\begin{align*}
+V(f, P_0) = P_0\left\{f(X_1) > f(X_2) \mid T_1 < T_2 \right\} = \frac{P_0\left\{f(X_1) > f(X_2), T_1 < T_2 \right\}}{P_0\left\{T_1 < T_2 \right\}}. 
+\end{align*}
+```
 
-Because the denominator does not involve $f$, we focus on maximizing the
-numerator, which we can write as
-$E_{P_{0}}\left\lbrack I\{ f\left( X_{1} \right) > f\left( X_{2} \right)\} I\left( T_{1} < T_{2} \right) \right\rbrack$.
-Maximization of this objective function with respect to $f$ is difficult
-because of the indicator function
-$I\{ f\left( X_{1} \right) > f\left( X_{2} \right)\}$. Both Chen et
-al. (2013) and Mayr and Schmid (2014) have proposed optimizing a smooth
+Because the denominator does not involve $`f`$, we focus on maximizing
+the numerator, which we can write as
+$`E_{P_0}\left[I\{f(X_1) > f(X_2)\}I(T_1 < T_2)\right]`$. Maximization
+of this objective function with respect to $`f`$ is difficult because of
+the indicator function $`I\{f(X_1) > f(X_2)\}`$. Both Chen et al. (2013)
+and Mayr and Schmid (2014) have proposed optimizing a smooth
 approximation of the C-index, where the aforementioned indicator
 function is replaced by the sigmoid function
-$h_{\sigma}(s) = \{ 1 + \exp(s/\sigma)\}$, where $\sigma$ is a tuning
+$`h_\sigma(s) = \{1 + \exp(s/\sigma)\}`$, where $`\sigma`$ is a tuning
 parameter determining the smoothness of the approximation.
 
-Because $P_{0}$ is unknown, and because $T$ is subject to right
+Because $`P_0`$ is unknown, and because $`T`$ is subject to right
 censoring, we must optimize an *estimate* of the smoothed C-index. In
 `survML`, we implement optimization of a doubly-robust estimate of the
 smoothed C-index using gradient boosting. For details, see Wolock et
 al. (2025). We rely on the `mboost` gradient boosting `R` package, which
-allows gradient boosting for various types of base learners $f$,
+allows gradient boosting for various types of base learners $`f`$,
 including trees, additive models, and linear models. The boosting tuning
 parameters `mstop` (number of boosting iterations) and `nu` (learning
-rate), along with the smoothness parameter $\sigma$ are all selected via
-cross-validation.
+rate), along with the smoothness parameter $`\sigma`$ are all selected
+via cross-validation.
 
 In our experience, we have found that the boosting procedure tends to be
-relatively insensitive to the choice of $\sigma$. As with most gradient
-boosting algorithms, it is generally advisable to set a small learning
-rate `nu` and use cross-validation to select the number of iterations
-`mstop`; however, the computational cost of a large `mstop` can be quite
-large.
+relatively insensitive to the choice of $`\sigma`$. As with most
+gradient boosting algorithms, it is generally advisable to set a small
+learning rate `nu` and use cross-validation to select the number of
+iterations `mstop`; however, the computational cost of a large `mstop`
+can be quite large.
 
 Another computational consideration is the calculation of the smoothed
 C-index estimate and its gradient, both of which involve a double sum.
@@ -110,6 +115,7 @@ tumor-level features (size, nodes, estrogen receptor, progesterone
 receptor, and grade) relative to the full feature vector.
 
 ``` r
+
 data(cancer)
 
 ### variables of interest
@@ -147,9 +153,9 @@ there are several key differences to keep in mind.
 First, the C-index predictiveness measure does not involve a
 `landmark_time`, so this argument is no longer relevant. However, in
 order to ensure that the C-index is identified under right censoring, we
-must choose a `restriction_time`. In essence, this is the value $\tau$
-for which events that occur after $\tau$ are not considered in computing
-the C-index. There is not a data-driven way to select the
+must choose a `restriction_time`. In essence, this is the value $`\tau`$
+for which events that occur after $`\tau`$ are not considered in
+computing the C-index. There is not a data-driven way to select the
 `restriction_time`, but simulations have shown that values of
 `restriction_time` for which ~10% of individuals are still at-risk for
 experiencing an event perform reasonably well. We choose 2000 days for
@@ -182,6 +188,7 @@ Note that we provide multiple values of `mstop` and set `tuning = TRUE`
 provided values.
 
 ``` r
+
 restriction_time <- 2000
 
 output <- vim(type = "C-index",

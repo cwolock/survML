@@ -21,6 +21,7 @@ See the package vignettes and function reference for more details.
 You can install a stable version of `survML` from CRAN using
 
 ``` r
+
 install.packages("survML")
 ```
 
@@ -28,6 +29,7 @@ Alternatively, the development version of `survML` is available on
 GitHub. You can install it using the `devtools` package as follows:
 
 ``` r
+
 ## install.packages("devtools") # run only if necessary
 install_github(repo = "cwolock/survML")
 ```

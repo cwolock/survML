@@ -20,6 +20,11 @@ Useful links:
 **Maintainer**: Charles Wolock <cwolock@gmail.com>
 ([ORCID](https://orcid.org/0000-0003-3527-1102)) \[copyright holder\]
 
+Authors:
+
+- Charles Wolock <cwolock@gmail.com>
+  ([ORCID](https://orcid.org/0000-0003-3527-1102)) \[copyright holder\]
+
 Other contributors:
 
 - Avi Kenny <avi.kenny@gmail.com>

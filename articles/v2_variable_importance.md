@@ -1,16 +1,17 @@
 # Variable importance in survival analysis: overview
 
 ``` r
+
 library(survML)
 #> Loading required package: SuperLearner
-#> Loading required package: nnls
 #> Loading required package: gam
 #> Loading required package: splines
 #> Loading required package: foreach
-#> Loaded gam 1.22-6
+#> Loaded gam 1.22-8
+#> Loading required package: nnls
 #> Super Learner
-#> Version: 2.0-29
-#> Package created on 2024-02-06
+#> Version: 2.0-43
+#> Package created on 2026-11-30
 library(survival)
 library(dplyr)
 #> 
@@ -34,49 +35,49 @@ is aimed at estimating *intrinsic* variable importance, which is the
 population-level predictiveness potential of a feature or group of
 features.
 
-Suppose we have access to a vector $X$ of features, which we wish to use
-to make a prediction involving $T$, a time-to-event outcome. We use $C$
-to denote the right censoring variable. The observed data are given by
-$(X,Y,\Delta)$, where $\Delta:=I(T \leq C)$ and $Y:=\text{min}(T,C)$.
-For an index set $s$, we use $X_{s}$ to denote the elements of $X$ with
-index in $s$ and $X_{- s}$ its complement. For a given prediction task
-(say, estimating the probability that $T$ is smaller than some landmark
-time $\tau$) and prediction function $f$, we require a measure of
-predictiveness. We let $V\left( f,P_{0} \right)$ denote the
-predictiveness of $f$ under sampling from distribution $P_{0}$. We
-define $f_{0,s}$ as the *oracle prediction function* excluding features
-with index in $s$; this is the best possible prediction function,
-according to $V$, that uses only $X_{- s}$.
+Suppose we have access to a vector $`X`$ of features, which we wish to
+use to make a prediction involving $`T`$, a time-to-event outcome. We
+use $`C`$ to denote the right censoring variable. The observed data are
+given by $`(X, Y, \Delta)`$, where $`\Delta := I(T \leq C)`$ and
+$`Y := \text{min}(T, C)`$. For an index set $`s`$, we use $`X_s`$ to
+denote the elements of $`X`$ with index in $`s`$ and $`X_{-s}`$ its
+complement. For a given prediction task (say, estimating the probability
+that $`T`$ is smaller than some landmark time $`\tau`$) and prediction
+function $`f`$, we require a measure of predictiveness. We let
+$`V(f, P_0)`$ denote the predictiveness of $`f`$ under sampling from
+distribution $`P_0`$. We define $`f_{0,s}`$ as the *oracle prediction
+function* excluding features with index in $`s`$; this is the best
+possible prediction function, according to $`V`$, that uses only
+$`X_{-s}`$.
 
 For intrinsic variable importance, we consider nested index sets
-$r \subset s$ and define the importance of $X_{s\backslash r}$ relative
-to $X_{s}$ as
-$V\left( f_{0,r},P_{0} \right) - V\left( f_{0,s},P_{0} \right)$; this is
-the difference in maximum achievable predictiveness when only $r$ is
-excluded compared to when $s$ is excluded. We refer to this parameter as
-a variable importance measure (VIM). Colloquially, we refer to $X_{- r}$
-and $X_{- s}$ as the ‘large’ and ‘small’ feature groups, respectively.
-Variable importance is assessed by comparing the predictiveness of a
-model using the large feature group to that of a model using the small
-feature group.
+$`r \subset s`$ and define the importance of $`X_{s \setminus r}`$
+relative to $`X_s`$ as $`V(f_{0,r}, P_0) - V(f_{0,s}, P_0)`$; this is
+the difference in maximum achievable predictiveness when only $`r`$ is
+excluded compared to when $`s`$ is excluded. We refer to this parameter
+as a variable importance measure (VIM). Colloquially, we refer to
+$`X_{-r}`$ and $`X_{-s}`$ as the ‘large’ and ‘small’ feature groups,
+respectively. Variable importance is assessed by comparing the
+predictiveness of a model using the large feature group to that of a
+model using the small feature group.
 
 Due to right censoring, the VIM estimation procedure requires estimates
-of the conditional survival functions of $T$ and $C$ given $X$, which we
-define pointwise as $S_{0}(t \mid x):=P_{0}(T > t \mid X = x)$ and
-$G_{0}(t \mid x):=P_{0}(C > t \mid X = x)$, respectively. These
-functions must be estimated over the interval $(0,\tau\rbrack$ and may
-be obtained from any conditional survival estimation algorithm. This may
-be as simple as a Cox proportional hazards model (Cox, 1972) or
-parametric survival regression model, or as complex as a stacked
-regression procedure such as survival Super Learner (Westling et al.,
-2023) or global survival stacking (Wolock et al., 2024).
+of the conditional survival functions of $`T`$ and $`C`$ given $`X`$,
+which we define pointwise as $`S_0(t \mid x) := P_0(T > t \mid X = x)`$
+and $`G_0(t \mid x) := P_0(C > t \mid X = x)`$, respectively. These
+functions must be estimated over the interval $`(0, \tau]`$ and may be
+obtained from any conditional survival estimation algorithm. This may be
+as simple as a Cox proportional hazards model (Cox, 1972) or parametric
+survival regression model, or as complex as a stacked regression
+procedure such as survival Super Learner (Westling et al., 2023) or
+global survival stacking (Wolock et al., 2024).
 
-We also require estimates of the oracle prediction functions $f_{0,r}$
-and $f_{0,s}$, which we refer to as the ‘large’ and ‘small’ oracle
+We also require estimates of the oracle prediction functions $`f_{0,r}`$
+and $`f_{0,s}`$, which we refer to as the ‘large’ and ‘small’ oracle
 prediction functions, respectively, and whose exact form depends on the
 chosen predictiveness measure. For several commonly used measures, the
 oracle prediction functions can be written in terms of
-$S_{0}( \cdot \mid x)$. The form of the oracle prediction function for
+$`S_0(\cdot \mid x)`$. The form of the oracle prediction function for
 the measures included in `survML` is given in the Appendix.
 
 ## Example: Predicting recurrence-free survival time in cancer patients
@@ -87,6 +88,7 @@ package. The Kaplan-Meier estimate of the survival curve for this
 dataset is shown below.
 
 ``` r
+
 data(cancer)
 km_fit <- survfit(Surv(rfstime, status) ~ 1, data = gbsg)
 plot(km_fit, xlab = "Time (days)", ylab = "Recurrence-free survival probability")
@@ -103,6 +105,7 @@ feature group. We also consider the feature groups defined by
 tumor-level features and patient-level features.
 
 ``` r
+
 ### variables of interest
 # rfstime - recurrence-free survival
 # status - censoring indicator
@@ -202,6 +205,7 @@ returned, and caution should be used when interpreting the resulting
 confidence interval.
 
 ``` r
+
 # landmark times for AUC
 landmark_times <- c(1000, 2000)
 
@@ -249,11 +253,11 @@ substituting in the correct `large_feature_vector` and
 `small_feature_vector`. However, this would be computationally
 inefficient, as many of the nuisance functions needed to estimate the
 other VIMs are identical to what was required to estimate the importance
-of age. In this case, the conditional survival functions of $T$ and $C$,
-as well as the large oracle prediction function, are the same for each
-feature group of interest; all that changes as we iterate over different
-feature groups is the small oracle prediction function. Note that in
-addition to the results data frame (`output$results`), the
+of age. In this case, the conditional survival functions of $`T`$ and
+$`C`$, as well as the large oracle prediction function, are the same for
+each feature group of interest; all that changes as we iterate over
+different feature groups is the small oracle prediction function. Note
+that in addition to the results data frame (`output$results`), the
 [`vim()`](https://cwolock.github.io/survML/reference/vim.md) function
 also returned several other objects:
 
@@ -263,7 +267,7 @@ also returned several other objects:
 - `approx_times` is the grid of times that was used to estimate the
   quantities needed for variable importance
 - `conditional_surv_preds` contains the estimated conditional survival
-  functions of $T$ and $C$
+  functions of $`T`$ and $`C`$
 - `large_oracle_preds` contains the estimated large oracle prediction
   function (using all features)
 - `small_oracle_preds` contains the estimated small oracle prediction
@@ -278,6 +282,7 @@ nuisance estimates in the
 We can then look at the results for all feature groups.
 
 ``` r
+
 # save the objects that we will reuse
 saved_conditional_surv_preds <- output$conditional_surv_preds
 saved_large_oracle_preds <- output$large_oracle_preds
@@ -344,7 +349,7 @@ plot_results <- function(results, plot_title){
 p_auc <- plot_results(pooled_output, "AUC variable importance relative to full feature vector")
 #> Warning: `geom_errorbarh()` was deprecated in ggplot2 4.0.0.
 #> ℹ Please use the `orientation` argument of `geom_errorbar()` instead.
-#> This warning is displayed once every 8 hours.
+#> This warning is displayed once per session.
 #> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
 #> generated.
 p_auc
@@ -356,6 +361,7 @@ We can also look at the importance of all tumor-level features and all
 person-level features relative to the full feature vector.
 
 ``` r
+
 # consider joint importance of all tumor-level and person-level features
 feature_group_names2 <- c("tumor", "person")
 feature_groups2 <- c(tum_index, person_index)
@@ -423,6 +429,7 @@ informed by covariates, even those which are not included in the current
 set of predictors.)
 
 ``` r
+
 # For importance relative to baseline features, the 'small' model uses only person-level (baseline) features
 # The 'large' model uses baseline + feature of interest
 size_index <- paste0(c(size_index, person_index), collapse = ",")
@@ -497,20 +504,20 @@ p_auc
 
 ### Adjustment variables
 
-There may be covariates that are thought to influence both $T$ and $C$
-but are not of scientific interest in terms of variable importance. (We
-may think of these covariates as analogous to confounders in a causal
-inference setting.) It is important to adjust for these variables in all
-analyses. In the `gbsg` analysis, for example, we may wish to adjust for
-person-level covariates age, menopausal status, and hormone treatment
-therapy, but to assess variable importance using only the predictiveness
-of tumor-level covariates.
+There may be covariates that are thought to influence both $`T`$ and
+$`C`$ but are not of scientific interest in terms of variable
+importance. (We may think of these covariates as analogous to
+confounders in a causal inference setting.) It is important to adjust
+for these variables in all analyses. In the `gbsg` analysis, for
+example, we may wish to adjust for person-level covariates age,
+menopausal status, and hormone treatment therapy, but to assess variable
+importance using only the predictiveness of tumor-level covariates.
 
-We use $r$ to denote the index set of adjustment variables, and again
-use $s$ to denote the index set of variables of interest. The importance
-of $X_{s}$ relative to $X_{- r}$ (i.e., the full covariate vector
-excluding adjustment variables) is given by
-$V\left( f_{0,r},P_{0} \right) - V\left( f_{0,{(r \cup s)}},P_{0} \right)$.
+We use $`r`$ to denote the index set of adjustment variables, and again
+use $`s`$ to denote the index set of variables of interest. The
+importance of $`X_s`$ relative to $`X_{-r}`$ (i.e., the full covariate
+vector excluding adjustment variables) is given by
+$`V(f_{0, r}, P_0) - V(f_{0, (r \cup s)}, P_0)`$.
 
 Here, we analyze VIM of each tumor-level covariate relative to all
 tumor-level covariates, while adjusting for person-level covariates.
@@ -521,6 +528,7 @@ save the large oracle prediction function estimates to recycle for other
 feature group VIM estimates.
 
 ``` r
+
 size_index <- paste0(c(size_index, person_index), collapse = ",")
 nodes_index <- paste0(c(nodes_index, person_index), collapse = ",")
 pgr_index <- paste0(c(pgr_index, person_index), collapse = ",")
@@ -597,13 +605,13 @@ option is to write a custom generator function. In order to maintain
 double-robustness, we strongly recommend using the built-in generator
 functions to estimate the *large and small oracle prediction functions*.
 As such, here we only describe how to write a custom
-`conditional_surv_generator` to estimate $S_{0}$ and $G_{0}$. This
+`conditional_surv_generator` to estimate $`S_0`$ and $`G_0`$. This
 function must satisfy the following criteria:
 
 - `conditional_surv_generator`:
-  - Input: arguments `time` (follow-up times $Y$ for training), `event`
-    (event indicators $\Delta$ for training), `X` (covariates for
-    training), `X_holdout` (covariate values at which to generate
+  - Input: arguments `time` (follow-up times $`Y`$ for training),
+    `event` (event indicators $`\Delta`$ for training), `X` (covariates
+    for training), `X_holdout` (covariate values at which to generate
     conditional survival function estimates), and `newtimes` (times at
     which to estimate conditional survival function)
   - Ouput: a named list with elements `S_hat` (estimated event
@@ -619,6 +627,7 @@ conditional survival functions, we wish to use a simple Cox proportional
 hazards model. We first write the generator function:
 
 ``` r
+
 generate_nuisance_predictions_coxph <- function(time,
                                                 event,
                                                 X,
@@ -698,6 +707,7 @@ Next, we again estimate the importance of age relative to all available
 features:
 
 ``` r
+
 output <- vim(type = "AUC",
               time = time,
               event = event,
@@ -735,22 +745,22 @@ Some example predictiveness measures, along with the corresponding
 oracle prediction functions, are given below.
 
 - *AUC*:
-  - $V\left( f,P_{0} \right) = P_{0}\{ f\left( X_{1} \right) > f\left( X_{2} \right) \mid T_{1} \leq \tau,T_{2} > \tau\}$
-  - $f_{0}(x) = 1 - S_{0}(\tau \mid x)$
+  - $`V(f, P_0) = P_0\{f(X_1) > f(X_2) \mid T_1 \leq \tau, T_2 > \tau\}`$
+  - $`f_0(x) = 1 - S_0(\tau \mid x)`$
 - *Brier score*:
-  - $V\left( f,P_{0} \right) = E_{P_{0}}\left\lbrack \{ f(X) - I(T \leq \tau)\}^{2} \right\rbrack$
-  - $f_{0}(x) = 1 - S_{0}(\tau \mid x)$
+  - $`V(f, P_0) = E_{P_0}[\{f(X) - I(T \leq \tau)\}^2]`$
+  - $`f_0(x) = 1 - S_0(\tau \mid x)`$
 - *Survival time MSE*:
-  - $V\left( f,P_{0} \right) = E_{P_{0}}\left\lbrack \{ f(X) - (T \land \tau)\}^{2} \right\rbrack$
-  - $f_{0}(x) = \int_{0}^{\tau}S_{0}(t \mid x)dt$
+  - $`V(f, P_0) = E_{P_0}[\{f(X) - (T \wedge \tau)\}^2]`$
+  - $`f_0(x) = \int_0^\tau S_0(t \mid x)dt`$
 - *Proportion of explained variance (R-squared)*:
-  - $V\left( f,P_{0} \right) = \frac{E_{P_{0}}\left\lbrack \{ f(X) - I(T \leq \tau)\}^{2} \right\rbrack}{var_{P_{0}}\left\lbrack I(T \leq \tau) \right\rbrack}$
-  - $f_{0}(x) = 1 - S_{0}(\tau \mid x)$
+  - $`V(f, P_0) = \frac{E_{P_0}[\{f(X) - I(T \leq \tau)\}^2]}{var_{P_0}[I(T \leq \tau)]}`$
+  - $`f_0(x) = 1 - S_0(\tau \mid x)`$
 - *Binary classification accuracy*:
-  - $V\left( f,P_{0} \right) = P_{0}\{ f(X) = I(T \leq \tau)\}$
-  - $f_{0}(x) = I\{ S_{0}(\tau \mid x) \leq 0.5\}$
+  - $`V(f, P_0) = P_0\{f(X) = I(T \leq \tau)\}`$
+  - $`f_0(x) = I\{S_0(\tau \mid x) \leq 0.5\}`$
 - *C-index*:
-  - $V\left( f,P_{0} \right) = P_{0}\{ f\left( X_{1} \right) > f\left( X_{2} \right) \mid T_{1} \leq T_{2}\}$
+  - $`V(f, P_0) = P_0\{f(X_1) > f(X_2) \mid T_1 \leq T_2\}`$
   - For the C-index, there is, to our knowledge, no closed form of the
     oracle prediction function; see the preprint for more details on our
     proposed procedure for direct numerical optimization.
